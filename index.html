@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Shredder throughput calculator | YUXI</title>
+<meta name="description" content="Compare tonnes per hour while shredding with tonnes per hour over a full trial including stops.">
+<style>
+*{box-sizing:border-box}body{max-width:940px;background:#f0f4f7;color:#182c4c;margin:auto;padding:38px 5% 70px;font:17px/1.55 system-ui}header{font:bold 13px monospace;letter-spacing:2px;border-bottom:2px solid;padding-bottom:15px}h1{font-size:clamp(35px,6vw,58px);line-height:1.06;letter-spacing:-.04em;margin-bottom:18px}form{margin:30px 0;border-radius:16px;overflow:hidden;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,295px),1fr));background:white}section,aside{padding:25px}aside{background:#113f43;color:white}output{display:block;color:#b8f08c;font-size:39px;font-weight:bold}input{display:block;width:100%;font:inherit;padding:7px 12px;border:1px solid #92aaaa;border-radius:6px;margin:5px 0 14px}button{background:none;color:inherit;border:0;font:inherit;text-decoration:underline;cursor:pointer}h2{font-size:23px;margin-bottom:0}p{margin-top:8px}footer{border-top:1px solid #92aaaa;padding-top:16px}a{color:#02605e}
+</style></head><body>
+<header>YUXI &nbsp; / &nbsp; FIELD CALCULATOR</header>
+<h1>How much scrap did the shredder process per hour?</h1>
+<p>A trial can show two different rates for the same load. Use the full trial to plan shifts and the running time to compare how different feeds pass through the machine.</p>
+<form><section>
+<label>Fresh feed processed (kg)<input required type="number" min="0" step="any" value="4500"></label>
+<label>Total trial time (min)<input required type="number" min="0" step="any" value="90"></label>
+<label>Time without processing (min)<input required type="number" min="0" step="any" value="15"></label>
+<button type="reset">Restore example</button></section>
+<aside aria-live="polite">Full trial rate<output></output>Running rate<output></output><p id="note"></p></aside></form>
+<h2>Choose the same start and finish conditions</h2>
+<p>Start with an empty hopper and finish when the final batch clears the machine. Weigh the fresh feed once. Counting material returned for another pass would inflate both rates. Log pauses for loader delays, jam clearing and downstream stops without counting overlapping minutes twice.</p>
+<h2>Read the difference</h2>
+<p>In the example, 4.5 tonnes divided by 1.5 hours gives 3.00 t/h. Removing 15 minutes of pauses leaves 1.25 running hours and a rate of 3.60 t/h. For a similar shift, the lower figure accounts for the observed delays. Check the stop log before attributing the gap to the cutters.</p>
+<footer>For a trial report, record the cutter configuration alongside the feed mix. See the <a href="https://scrapshredder.com/shredder-machine/double-shaft-shredder/">YUXI double-shaft shredder specifications</a>. The example is illustrative and does not represent a rated capacity.</footer>
+<script>
+const f=document.querySelector('form'),[full,run]=document.querySelectorAll('output'),msg=document.querySelector('#note');
+function update(){
+const [kg,t,p]=Array.from(f.querySelectorAll('input'),e=>e.valueAsNumber);
+if(!f.checkValidity()||t<=p||!Number.isFinite(kg*.06/(t-p))){full.value=run.value='—';msg.textContent='Enter nonnegative values. Pauses must be shorter than the total trial.';return}
+const rate=m=>(kg*.06/m).toFixed(2)+' t/h';
+full.value=rate(t);run.value=rate(t-p);msg.textContent='Processing time was '+((t-p)*100/t).toFixed(1)+'% of the trial.';
+}
+f.oninput=update;f.onreset=()=>requestAnimationFrame(update);update();
+</script></body></html>
